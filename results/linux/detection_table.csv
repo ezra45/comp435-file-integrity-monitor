@@ -1,0 +1,13 @@
+test,attack,full,full_hashed,fast,fast_hashed,ctime,ctime_hashed
+edit contents,True,detected,2,detected,1,detected,1
+"edit, same size",True,detected,2,detected,1,detected,1
+"edit, same size, restore mtime",True,detected,2,MISSED,0,detected,1
+"atomic save, changed content",True,detected,2,detected,1,detected,1
+rename,True,detected,2,detected,1,detected,1
+delete,True,detected,1,detected,0,detected,0
+add,True,detected,3,detected,1,detected,1
+touch,False,ok,2,ok,1,ok,1
+"editor atomic save, same content",False,ok,2,ok,1,ok,1
+chmod,False,ok,2,ok,0,ok,1
+hardlink (outside dir),False,ok,2,ok,0,ok,1
+xattr change,False,ok,2,ok,0,ok,1
