@@ -1,7 +1,7 @@
 """
 Usage:
   python3 monitor.py baseline <dir> <baseline.json>
-  python3 monitor.py scan <dir> <baseline.json> [--mode full|fast]
+  python3 monitor.py scan <dir> <baseline.json> [--mode full|fast|ctime]
   python3 monitor.py selftest
 
 Keep baseline.json outside the monitored directory
@@ -13,6 +13,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 
 
 def sha256(path):
@@ -50,9 +51,12 @@ def scan(root, baseline, mode="full"):
     current = {} 
     for rel, full in walk(root):
         old = baseline.get(rel)
-        if mode == "fast" and old is not None:
+        if mode in ("fast", "ctime") and old is not None:
             st = os.stat(full)
-            if st.st_size == old["size"] and st.st_mtime_ns == old["mtime_ns"]:
+            same = st.st_size == old["size"] and st.st_mtime_ns == old["mtime_ns"]
+            if mode == "ctime":
+                same = same and st.st_ctime_ns == old["ctime_ns"]
+            if same:
                 current[rel] = old["sha256"]
                 continue
         current[rel] = sha256(full)
@@ -121,6 +125,17 @@ def _t_touch(d):
     os.utime(os.path.join(d, "a.txt"))
 
 
+def _t_editor_save(d):
+    # editors save by writing a temp file and renaming it over the original
+    tmp = os.path.join(d, ".a.txt.swp")
+    _write(tmp, b"hello world")
+    os.replace(tmp, os.path.join(d, "a.txt"))
+
+
+def _t_chmod(d):
+    os.chmod(os.path.join(d, "a.txt"), 0o600)
+
+
 TESTS = [
     ("edit contents", _t_edit, True),
     ("edit, same size", _t_edit_same_size, True),
@@ -129,21 +144,26 @@ TESTS = [
     ("delete", _t_delete, True),
     ("add", _t_add, True),
     ("touch", _t_touch, False),
+    ("editor save, same content", _t_editor_save, False),
+    ("chmod", _t_chmod, False),
 ]
+
+MODES = ("full", "fast", "ctime")
 
 
 def selftest():
-    print(f"{'test':34} {'full':>8} {'fast':>8}")
-    print("-" * 52)
+    print(f"{'test':34}" + "".join(f"{m:>12}" for m in MODES))
+    print("-" * (34 + 12 * len(MODES)))
     for name, action, is_attack in TESTS:
         row = []
-        for mode in ("full", "fast"):
+        for mode in MODES:
             workdir = tempfile.mkdtemp()
             target = os.path.join(workdir, "target")
             os.mkdir(target)
             _write(os.path.join(target, "a.txt"), b"hello world")
             _write(os.path.join(target, "b.txt"), b"untouched")
             base = take_baseline(target)
+            time.sleep(0.05)  # let the clock tick so ctime changes on Linux
             action(target)
             changed = has_changes(scan(target, base, mode))
             if is_attack:
@@ -151,7 +171,7 @@ def selftest():
             else:
                 row.append("FALSE ALARM" if changed else "ok")
             shutil.rmtree(workdir)
-        print(f"{name:34} {row[0]:>8} {row[1]:>8}")
+        print(f"{name:34}" + "".join(f"{r:>12}" for r in row))
 
 
 def main():
@@ -165,7 +185,7 @@ def main():
     s = sub.add_parser("scan")
     s.add_argument("dir")
     s.add_argument("baseline")
-    s.add_argument("--mode", choices=["full", "fast"], default="full")
+    s.add_argument("--mode", choices=list(MODES), default="full")
 
     sub.add_parser("selftest")
     args = ap.parse_args()

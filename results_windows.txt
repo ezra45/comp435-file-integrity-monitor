@@ -1,0 +1,39 @@
+Windows 11 (NTFS), Python 3.13.13
+
+test                                      full        fast       ctime
+----------------------------------------------------------------------
+edit contents                         detected    detected    detected
+edit, same size                       detected    detected    detected
+edit, same size, restore mtime        detected      MISSED      MISSED
+rename                                detected    detected    detected
+delete                                detected    detected    detected
+add                                   detected    detected    detected
+touch                                       ok          ok          ok
+editor save, same content                   ok          ok          ok
+chmod                                       ok          ok          ok
+
+folder     scenario   mode    median ms       min       max  speedup
+100 x 4KB  unchanged  full       134.40    104.09    235.10     1.0x
+100 x 4KB  unchanged  fast        30.67     22.41     50.38     4.4x
+100 x 4KB  unchanged  ctime       28.72     22.05     38.91     4.7x
+100 x 4KB  1% changed full       107.56    101.27    158.63     1.0x
+100 x 4KB  1% changed fast        25.37     23.75     28.52     4.2x
+100 x 4KB  1% changed ctime       25.25     23.77     37.86     4.3x
+1k x 4KB   unchanged  full       890.73    862.37    999.79     1.0x
+1k x 4KB   unchanged  fast       219.11    215.27    231.65     4.1x
+1k x 4KB   unchanged  ctime      217.59    215.39    232.62     4.1x
+1k x 4KB   1% changed full       884.53    850.31   1003.91     1.0x
+1k x 4KB   1% changed fast       231.79    222.31    236.75     3.8x
+1k x 4KB   1% changed ctime      227.40    223.87    246.92     3.9x
+10k x 4KB  unchanged  full      8702.82   8541.66   9150.87     1.0x
+10k x 4KB  unchanged  fast      2169.33   2149.99   2235.91     4.0x
+10k x 4KB  unchanged  ctime     2167.53   2144.69   2463.54     4.0x
+10k x 4KB  1% changed full      9081.25   8526.28  63339.68     1.0x
+10k x 4KB  1% changed fast      2290.24   2234.20   2657.68     4.0x
+10k x 4KB  1% changed ctime     2275.20   2244.53   2701.13     4.0x
+8 x 32MB   unchanged  full       726.63    723.52    731.27     1.0x
+8 x 32MB   unchanged  fast         2.26      2.16      2.81   321.4x
+8 x 32MB   unchanged  ctime        2.01      1.96      2.75   361.4x
+8 x 32MB   1% changed full       726.28    718.58    748.31     1.0x
+8 x 32MB   1% changed fast        91.91     91.20     95.43     7.9x
+8 x 32MB   1% changed ctime       91.78     91.36    101.03     7.9x
