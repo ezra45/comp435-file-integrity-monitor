@@ -1,7 +1,6 @@
 # COMP 435 File Integrity Monitor
 
-A small file integrity monitor used to measure one tradeoff: **what does a
-metadata-based "fast" scan cost in detection, and what does it buy in speed?**
+A small file integrity monitor used to measure one tradeoff: what does a metadata-based "fast" scan cost in detection, and what does it buy in speed?
 
 ## Modes
 
